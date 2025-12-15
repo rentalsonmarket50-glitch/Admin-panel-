@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latest Properties</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+    }
+    
+    .filters {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .filters select, .filters button {
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    
+    .filters button {
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    
+    .filters button:hover {
+      background: #1d4ed8;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 50px;
+      font-size: 18px;
+      color: #666;
+    }
+    
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+    
+    .property-card {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    
+    .property-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    
+    .property-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #e5e7eb;
+    }
+    
+    .property-content {
+      padding: 20px;
+    }
+    
+    .property-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 10px;
+    }
+    
+    .property-type {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    
+    .property-location {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+    
+    .property-price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #059669;
+      margin: 10px 0;
+    }
+    
+    .property-details {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .property-details span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .view-btn {
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    
+    .view-btn:hover {
+      background: #1d4ed8;
+    }
+    
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 40px;
+    }
+    
+    .pagination button {
+      padding: 10px 20px;
+      border: 1px solid #ddd;
+      background: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    
+    .pagination button:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+    
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .error {
+      text-align: center;
+      padding: 50px;
+      color: #dc2626;
+      font-size: 18px;
+    }
+    
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background: white;
+      max-width: 900px;
+      width: 90%;
+      margin: 20px;
+      border-radius: 10px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .close-btn {
+      font-size: 28px;
+      cursor: pointer;
+      color: #666;
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .detail-section {
+      margin-bottom: 30px;
+    }
+    
+    .detail-section h3 {
+      color: #111;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #2563eb;
+    }
+    
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    
+    .detail-item {
+      padding: 10px;
+      background: #f9fafb;
+      border-radius: 5px;
+    }
+    
+    .detail-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    
+    .detail-value {
+      font-size: 14px;
+      color: #111;
+      font-weight: 600;
+    }
+    
+    .amenities-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .amenity-tag {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏠 Latest Properties</h1>
+    
+    <!-- Filters -->
+    <div class="filters">
+      <select id="cityFilter">
+        <option value="">All Cities</option>
+        <option value="Mohali">Mohali</option>
+        <option value="Chandigarh">Chandigarh</option>
+        <option value="Panchkula">Panchkula</option>
+        <option value="Zirakpur">Zirakpur</option>
+      </select>
+      
+      <select id="typeFilter">
+        <option value="">All Types</option>
+        <option value="Flat/Apartment">Flat/Apartment</option>
+        <option value="Independent House/Villa">Independent House/Villa</option>
+        <option value="Builder Floor">Builder Floor</option>
+        <option value="Plot/Land">Plot/Land</option>
+      </select>
+      
+      <select id="postingFilter">
+        <option value="">Buy & Rent</option>
+        <option value="Sell">For Sale</option>
+        <option value="Rent">For Rent</option>
+      </select>
+      
+      <button onclick="loadProperties()">Apply Filters</button>
+    </div>
+    
+    <!-- Loading State -->
+    <div id="loading" class="loading">Loading properties...</div>
+    
+    <!-- Error State -->
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <!-- Properties Grid -->
+    <div id="propertiesGrid" class="properties-grid"></div>
+    
+    <!-- Pagination -->
+    <div id="pagination" class="pagination" style="display: none;">
+      <button id="prevBtn" onclick="previousPage()">Previous</button>
+      <span id="pageInfo"></span>
+      <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+  
+  <!-- Property Details Modal -->
+  <div id="propertyModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Property Details</h2>
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Details will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ IMPORTANT: Replace with your actual Supabase Project ID
+    const API_BASE_URL = 'https://YOUR_PROJECT_ID.supabase.co/functions/v1/make-server-b2101d4d';
+    
+    let currentPage = 0;
+    let totalProperties = 0;
+    const ITEMS_PER_PAGE = 12;
+    
+    // Load properties on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProperties();
+    });
+    
+    async function loadProperties() {
+      const city = document.getElementById('cityFilter').value;
+      const propertyType = document.getElementById('typeFilter').value;
+      const postingType = document.getElementById('postingFilter').value;
+      
+      // Show loading
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('error').style.display = 'none';
+      document.getElementById('propertiesGrid').innerHTML = '';
+      document.getElementById('pagination').style.display = 'none';
+      
+      try {
+        // Build URL with filters
+        let url = `${API_BASE_URL}/api/public/properties?limit=${ITEMS_PER_PAGE}&offset=${currentPage * ITEMS_PER_PAGE}`;
+        if (city) url += `&city=${city}`;
+        if (propertyType) url += `&propertyType=${encodeURIComponent(propertyType)}`;
+        if (postingType) url += `&postingType=${postingType}`;
+        
+        const response = await fetch(url);
+        const result = await response.json();
+        
+        if (result.success) {
+          displayProperties(result.data);
+          totalProperties = result.pagination.total;
+          updatePagination();
+        } else {
+          showError('Failed to load properties: ' + result.error);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showError('Failed to connect to server. Please check API URL.');
+      } finally {
+        document.getElementById('loading').style.display = 'none';
+      }
+    }
+    
+    function displayProperties(properties) {
+      const grid = document.getElementById('propertiesGrid');
+      
+      if (properties.length === 0) {
+        grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 50px;">No properties found.</p>';
+        return;
+      }
+      
+      grid.innerHTML = properties.map(property => `
+        <div class="property-card" onclick="viewProperty(${property.id})">
+          <img 
+            src="${property.mainImage || 'https://via.placeholder.com/400x300?text=No+Image'}" 
+            alt="${property.title}"
+            class="property-image"
+            onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'"
+          >
+          <div class="property-content">
+            <span class="property-type">${property.bhkType || property.propertyType}</span>
+            <h3 class="property-title">${property.title}</h3>
+            <p class="property-location">📍 ${property.locality}, ${property.city}</p>
+            <p class="property-price">₹${formatPrice(property.price)}</p>
+            
+            <div class="property-details">
+              ${property.builtUpArea ? `<span>📐 ${property.builtUpArea} sq.ft</span>` : ''}
+              ${property.yourFloor ? `<span>🏢 ${property.yourFloor}/${property.totalFloors} Floor</span>` : ''}
+            </div>
+            
+            <button class="view-btn">View Details →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function formatPrice(price) {
+      if (!price) return 'N/A';
+      return parseInt(price).toLocaleString('en-IN');
+    }
+    
+    function updatePagination() {
+      const totalPages = Math.ceil(totalProperties / ITEMS_PER_PAGE);
+      
+      if (totalPages <= 1) {
+        document.getElementById('pagination').style.display = 'none';
+        return;
+      }
+      
+      document.getElementById('pagination').style.display = 'flex';
+      document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages}`;
+      document.getElementById('prevBtn').disabled = currentPage === 0;
+      document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+    }
+    
+    function previousPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        loadProperties();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    
+    function nextPage() {
+      const totalPages = Math.ceil(totalProperties / ITEMS_PER_PAGE);
+      if (currentPage < totalPages - 1) {
+        currentPage++;
+        loadProperties();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    
+    async function viewProperty(id) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/public/properties/${id}`);
+        const result = await response.json();
+        
+        if (result.success) {
+          showPropertyDetails(result.data);
+        } else {
+          alert('Failed to load property details');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to load property details');
+      }
+    }
+    
+    function showPropertyDetails(property) {
+      document.getElementById('modalTitle').textContent = property.title;
+      
+      const amenitiesList = Array.isArray(property.amenities) 
+        ? property.amenities 
+        : (typeof property.amenities === 'string' ? JSON.parse(property.amenities) : []);
+      
+      const furnishingsList = Array.isArray(property.furnishings) 
+        ? property.furnishings 
+        : (typeof property.furnishings === 'string' ? JSON.parse(property.furnishings) : []);
+      
+      document.getElementById('modalBody').innerHTML = `
+        <div class="detail-section">
+          <img src="${property.mainImage || 'https://via.placeholder.com/800x400'}" style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+        </div>
+        
+        <div class="detail-section">
+          <h3>Description</h3>
+          <p>${property.description || 'No description available'}</p>
+        </div>
+        
+        <div class="detail-section">
+          <h3>Property Details</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Property Type</div>
+              <div class="detail-value">${property.propertyType}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">BHK Type</div>
+              <div class="detail-value">${property.bhkType || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Price</div>
+              <div class="detail-value">₹${formatPrice(property.price)}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Built-up Area</div>
+              <div class="detail-value">${property.builtUpArea || 'N/A'} sq.ft</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Carpet Area</div>
+              <div class="detail-value">${property.carpetArea || 'N/A'} sq.ft</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Floor</div>
+              <div class="detail-value">${property.yourFloor || 'N/A'} of ${property.totalFloors || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Facing</div>
+              <div class="detail-value">${property.facingDirection || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Property Age</div>
+              <div class="detail-value">${property.propertyAge || 'N/A'}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="detail-section">
+          <h3>Location</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">City</div>
+              <div class="detail-value">${property.city}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Locality</div>
+              <div class="detail-value">${property.locality}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Society</div>
+              <div class="detail-value">${property.societyName || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Pincode</div>
+              <div class="detail-value">${property.pincode || 'N/A'}</div>
+            </div>
+          </div>
+        </div>
+        
+        ${amenitiesList.length > 0 ? `
+        <div class="detail-section">
+          <h3>Amenities</h3>
+          <div class="amenities-list">
+            ${amenitiesList.map(a => `<span class="amenity-tag">✓ ${a}</span>`).join('')}
+          </div>
+        </div>
+        ` : ''}
+        
+        <div class="detail-section">
+          <h3>Contact Owner</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Name</div>
+              <div class="detail-value">${property.ownerName || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Phone</div>
+              <div class="detail-value"><a href="tel:${property.ownerMobile}">${property.ownerMobile || 'N/A'}</a></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Email</div>
+              <div class="detail-value"><a href="mailto:${property.ownerEmail}">${property.ownerEmail || 'N/A'}</a></div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('propertyModal').classList.add('active');
+    }
+    
+    function closeModal() {
+      document.getElementById('propertyModal').classList.remove('active');
+    }
+    
+    function showError(message) {
+      const errorEl = document.getElementById('error');
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+    }
+    
+    // Close modal on outside click
+    window.onclick = function(event) {
+      const modal = document.getElementById('propertyModal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+  </script>
+</body>
+</html>

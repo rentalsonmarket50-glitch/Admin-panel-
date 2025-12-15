@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Query Form - Contact Us</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .form-body {
+            padding: 40px 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-row.full-width {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+            margin-left: 4px;
+        }
+
+        .form-group label .optional {
+            color: #999;
+            font-weight: 400;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .submit-btn .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .query-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-general { background: #e0f2fe; color: #0369a1; }
+        .badge-support { background: #fef3c7; color: #92400e; }
+        .badge-feedback { background: #dcfce7; color: #166534; }
+        .badge-complaint { background: #fee2e2; color: #991b1b; }
+        .badge-suggestion { background: #f3e8ff; color: #6b21a8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1>💬 General Query Form</h1>
+                <p>We're here to help! Send us your query and we'll get back to you soon</p>
+            </div>
+
+            <div class="form-body">
+                <div id="message" class="message"></div>
+
+                <form id="generalQueryForm">
+                    <!-- Personal Information -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name <span class="required">*</span></label>
+                            <input type="text" name="firstName" required placeholder="Enter your first name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Last Name <span class="required">*</span></label>
+                            <input type="text" name="lastName" required placeholder="Enter your last name">
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number <span class="required">*</span></label>
+                            <input type="tel" name="phone" required placeholder="+91 98765 43210" pattern="[+]?[0-9]{10,15}">
+                            <span class="info-text">We'll contact you on this number</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email <span class="optional">(Optional)</span></label>
+                            <input type="email" name="email" placeholder="your.email@example.com">
+                            <span class="info-text">For email responses</span>
+                        </div>
+                    </div>
+
+                    <!-- Query Details -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Query Type <span class="required">*</span></label>
+                            <select name="queryType" required id="queryTypeSelect">
+                                <option value="General">General Inquiry</option>
+                                <option value="Support">Technical Support</option>
+                                <option value="Feedback">Feedback</option>
+                                <option value="Complaint">Complaint</option>
+                                <option value="Suggestion">Suggestion</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Subject <span class="required">*</span></label>
+                            <input type="text" name="subject" required placeholder="Brief subject of your query" minlength="5">
+                        </div>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="form-row full-width">
+                        <div class="form-group">
+                            <label>Message <span class="required">*</span></label>
+                            <textarea name="message" required placeholder="Please describe your query in detail..." minlength="10"></textarea>
+                            <span class="info-text">Minimum 10 characters</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        Submit Query
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = 'https://opmkeahvpeuqbzltwbgy.supabase.co/functions/v1/make-server-b2101d4d';
+        const API_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wbWtlYWh2cGV1cWJ6bHR3Ymd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUzNjUzMTUsImV4cCI6MjA4MDk0MTMxNX0.IzQiEUwSmSYpcjbDHaQ9hmdtIV7QqxJhFTAJ26mJ9hY';
+
+        const form = document.getElementById('generalQueryForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+
+        // Helper function to generate ID
+        async function generateId() {
+            try {
+                const counterKey = 'counter:general_query';
+                
+                // Get current counter
+                const response = await fetch(`${API_BASE}/kv/${encodeURIComponent(counterKey)}`, {
+                    headers: {
+                        'Authorization': `Bearer ${API_TOKEN}`
+                    }
+                });
+                
+                const data = await response.json();
+                const currentId = data.value ? parseInt(data.value) : 0;
+                const newId = currentId + 1;
+                
+                // Update counter
+                await fetch(`${API_BASE}/kv/${encodeURIComponent(counterKey)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ value: newId.toString() })
+                });
+                
+                return newId;
+            } catch (error) {
+                console.error('Error generating ID:', error);
+                return Date.now(); // Fallback to timestamp
+            }
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type} show`;
+            
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Submitting...';
+            
+            try {
+                // Collect form data
+                const formData = new FormData(form);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = value;
+                });
+                
+                // Generate unique ID
+                const id = await generateId();
+                
+                // Prepare query data
+                const queryData = {
+                    id: id,
+                    ...data,
+                    status: 'Pending',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // Save to KV store
+                const response = await fetch(`${API_BASE}/kv/general_query:${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ value: queryData })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to submit query');
+                });
+                
+                // Success
+                showMessage('✅ Thank you! Your query has been submitted successfully. Our team will respond within 24-48 hours.', 'success');
+                form.reset();
+                
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                showMessage('❌ Sorry, there was an error submitting your query. Please try again or contact us directly.', 'error');
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Submit Query';
+            }
+        });
+
+        // Phone number validation
+        const phoneInput = form.querySelector('input[name="phone"]');
+        phoneInput.addEventListener('input', (e) => {
+            // Remove non-numeric characters except +
+            let value = e.target.value.replace(/[^\d+]/g, '');
+            
+            // Auto-add +91 for Indian numbers
+            if (value.length > 0 && !value.startsWith('+')) {
+                value = '+91' + value;
+            }
+            
+            e.target.value = value;
+        });
+
+        // Character counter for message
+        const messageTextarea = form.querySelector('textarea[name="message"]');
+        const messageInfoText = messageTextarea.nextElementSibling;
+        
+        messageTextarea.addEventListener('input', (e) => {
+            const length = e.target.value.length;
+            messageInfoText.textContent = `${length} characters (minimum 10)`;
+            
+            if (length >= 10) {
+                messageInfoText.style.color = '#10b981';
+            } else {
+                messageInfoText.style.color = '#666';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+{
+  "info": {
+    "name": "Property Management Admin API",
+    "description": "Complete API collection for Property Management Admin Panel",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('auth_token', response.data.token);",
+                  "    console.log('Token saved:', response.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@property.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "item": [
+        {
+          "name": "Get All Properties",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties?page=1&limit=20&search=&city=&type=&status=published",
+              "host": ["{{base_url}}"],
+              "path": ["properties"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "search", "value": "" },
+                { "key": "city", "value": "" },
+                { "key": "type", "value": "" },
+                { "key": "status", "value": "published" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Property",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties/1",
+              "host": ["{{base_url}}"],
+              "path": ["properties", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"property_type\": \"Flat/Apartment\",\n  \"posting_type\": \"Sell\",\n  \"property_title\": \"Luxury 3BHK Apartment\",\n  \"description\": \"Beautiful apartment in prime location with all amenities\",\n  \"bhk_type\": \"3 BHK\",\n  \"price\": \"8500000\",\n  \"built_up_area\": \"1650\",\n  \"carpet_area\": \"1450\",\n  \"property_age\": \"1-5 years\",\n  \"property_status\": \"Ready to Move\",\n  \"total_floors\": \"15\",\n  \"your_floor\": \"7\",\n  \"facing_direction\": \"East\",\n  \"city\": \"Mohali\",\n  \"locality\": \"Sector 76\",\n  \"society_name\": \"Green Valley Apartments\",\n  \"landmark\": \"Near Airport\",\n  \"pincode\": \"160071\",\n  \"furnishing_type\": \"Semi Furnished\",\n  \"furnishings\": [\"Wardrobe\", \"Modular Kitchen\", \"Lights\", \"Fans\"],\n  \"amenities\": [\"Lift\", \"Security Guard\", \"Power Backup\", \"Gym\"],\n  \"car_parking\": \"1 Covered\",\n  \"bike_parking\": \"Available\",\n  \"additional_rooms\": [\"Study Room\"],\n  \"rera_approved\": true,\n  \"registry_available\": true,\n  \"loan_available\": true,\n  \"tax_paid\": true,\n  \"owner_name\": \"John Doe\",\n  \"owner_mobile\": \"+91 9876543210\",\n  \"owner_whatsapp\": \"+91 9876543210\",\n  \"owner_email\": \"john@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/properties",
+              "host": ["{{base_url}}"],
+              "path": ["properties"]
+            }
+          }
+        },
+        {
+          "name": "Update Property",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"property_title\": \"Updated Luxury 3BHK Apartment\",\n  \"price\": \"9000000\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/properties/1",
+              "host": ["{{base_url}}"],
+              "path": ["properties", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Property Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/properties/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["properties", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete Property",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/properties/1",
+              "host": ["{{base_url}}"],
+              "path": ["properties", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Property Queries",
+      "item": [
+        {
+          "name": "Get All Property Queries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/property-queries?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["property-queries"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Property Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Rajesh\",\n  \"last_name\": \"Kumar\",\n  \"phone\": \"+91 9876543210\",\n  \"requirement\": \"Purchase\",\n  \"property_type\": \"3 BHK\",\n  \"purpose\": \"Residential\",\n  \"preferred_location\": \"Mohali, Sector 70-80\",\n  \"budget\": \"₹70-90 Lakhs\",\n  \"description\": \"Looking for a spacious apartment\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/property-queries",
+              "host": ["{{base_url}}"],
+              "path": ["property-queries"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "General Queries",
+      "item": [
+        {
+          "name": "Get All General Queries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/general-queries?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["general-queries"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create General Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"property_url\": \"https://example.com/property/123\",\n  \"first_name\": \"Amit\",\n  \"last_name\": \"Sharma\",\n  \"phone\": \"+91 9812345678\",\n  \"message\": \"Interested in this property\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/general-queries",
+              "host": ["{{base_url}}"],
+              "path": ["general-queries"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brokers",
+      "item": [
+        {
+          "name": "Get All Brokers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/brokers?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["brokers"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Broker",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/brokers/1",
+              "host": ["{{base_url}}"],
+              "path": ["brokers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Broker",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Suresh Kumar\",\n  \"primary_mobile\": \"+91 9876500000\",\n  \"email\": \"suresh@realty.com\",\n  \"agency_name\": \"Suresh Properties\",\n  \"office_address\": \"123 Main Street, Mohali\",\n  \"city\": \"Mohali\",\n  \"working_areas\": \"Sector 70, 76, 82\",\n  \"rera_number\": \"PBRERA123456\",\n  \"team_size\": 5,\n  \"property_types\": [\"Residential\", \"Commercial\"],\n  \"services\": [\"Sale\", \"Rent\"],\n  \"contact_mode\": \"WhatsApp\",\n  \"working_hours\": \"9 AM - 6 PM\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/brokers",
+              "host": ["{{base_url}}"],
+              "path": ["brokers"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pre-Launch Properties",
+      "item": [
+        {
+          "name": "Get All Pre-Launch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pre-launch?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["pre-launch"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Pre-Launch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Noble Callista Flats\",\n  \"subtitle\": \"Luxury Apartments\",\n  \"bhk_types\": \"3+1, 4+1 & 5+1 BHK, Earth Villas, Sky Villas\",\n  \"area\": \"2850/3500/5000 Sq. Ft.* Onwards\",\n  \"price\": \"2.85 Cr* Onwards\",\n  \"location\": \"Near Airport\",\n  \"status\": \"Under Construction\",\n  \"rera\": \"PBRERA-SAS81-PR0748\",\n  \"description\": \"Luxurious living spaces\",\n  \"features\": [\"Swimming Pool\", \"Gym\", \"24/7 Security\"],\n  \"main_image\": \"https://example.com/image.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pre-launch",
+              "host": ["{{base_url}}"],
+              "path": ["pre-launch"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff Management",
+      "item": [
+        {
+          "name": "Get All Staff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/staff?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["staff"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Verma\",\n  \"email\": \"rahul@property.com\",\n  \"password\": \"secure_password\",\n  \"phone\": \"+91 9876543210\",\n  \"role\": \"staff\",\n  \"permissions\": {\n    \"viewDashboard\": true,\n    \"viewProperties\": true,\n    \"addProperty\": true,\n    \"editProperty\": false,\n    \"deleteProperty\": false,\n    \"viewQueries\": true,\n    \"viewBrokers\": false,\n    \"addBroker\": false,\n    \"viewStaff\": false,\n    \"viewPreLaunch\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staff",
+              "host": ["{{base_url}}"],
+              "path": ["staff"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "File Upload",
+      "item": [
+        {
+          "name": "Upload Single Image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "folder",
+                  "value": "properties",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/upload/image",
+              "host": ["{{base_url}}"],
+              "path": ["upload", "image"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export",
+      "item": [
+        {
+          "name": "Export Properties CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/export/properties?format=csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "properties"],
+              "query": [
+                { "key": "format", "value": "csv" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

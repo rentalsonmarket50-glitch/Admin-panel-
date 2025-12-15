@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .image-gallery {
+            position: relative;
+            height: 500px;
+            background: #000;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-container {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            overflow-x: auto;
+            background: #f5f5f5;
+        }
+
+        .thumbnail {
+            width: 100px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 4px;
+        }
+
+        .thumbnail.active {
+            border-color: #2563eb;
+        }
+
+        .property-header {
+            padding: 30px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .property-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .property-location {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .property-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .property-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .badge-sell {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-rent {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .details-section {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .amenities-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .amenity-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .contact-card {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .contact-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .contact-item {
+            margin-bottom: 15px;
+        }
+
+        .contact-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .contact-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .contact-button {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            color: #2563eb;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .contact-button:hover {
+            background: #f0f0f0;
+        }
+
+        .description {
+            line-height: 1.6;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 100px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="history.back()">← Back to Listings</button>
+
+    <div id="propertyContainer" class="loading">Loading property details...</div>
+
+    <script>
+        // 🔧 Configuration
+        const API_CONFIG = {
+            projectId: 'opmkeahvpeuqbzltwbgy',
+            publicAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wbWtlYWh2cGV1cWJ6bHR3Ymd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUzNjUzMTUsImV4cCI6MjA4MDk0MTMxNX0.IzQiEUwSmSYpcjbDHaQ9hmdtIV7QqxJhFTAJ26mJ9hY'
+        };
+
+        const API_BASE = `https://${API_CONFIG.projectId}.supabase.co/functions/v1/make-server-b2101d4d/api/public`;
+
+        // Get property ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const propertyId = urlParams.get('id');
+
+        // 🏠 Fetch property details
+        async function loadPropertyDetails() {
+            const container = document.getElementById('propertyContainer');
+
+            if (!propertyId) {
+                container.innerHTML = '<div class="error">Property ID not found in URL</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/properties/${propertyId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${API_CONFIG.publicAnonKey}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Property not found');
+                }
+
+                displayPropertyDetails(result.data);
+
+            } catch (error) {
+                console.error('Error loading property:', error);
+                container.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // 🎨 Display property details
+        function displayPropertyDetails(property) {
+            const container = document.getElementById('propertyContainer');
+
+            // Parse images
+            const mainImage = property.mainImage || 'https://via.placeholder.com/1200x500?text=No+Image';
+            let otherImages = [];
+            if (property.otherImages) {
+                try {
+                    otherImages = typeof property.otherImages === 'string' 
+                        ? JSON.parse(property.otherImages) 
+                        : property.otherImages;
+                } catch (e) {
+                    console.error('Error parsing images:', e);
+                }
+            }
+            const allImages = [mainImage, ...otherImages].filter(Boolean);
+
+            // Parse amenities
+            let amenities = [];
+            if (property.amenities) {
+                try {
+                    amenities = typeof property.amenities === 'string' 
+                        ? JSON.parse(property.amenities) 
+                        : property.amenities;
+                } catch (e) {
+                    console.error('Error parsing amenities:', e);
+                }
+            }
+
+            const html = `
+                <div class="container">
+                    <!-- Image Gallery -->
+                    <div class="image-gallery">
+                        <img id="mainImage" src="${allImages[0]}" alt="${property.title}" class="main-image" 
+                             onerror="this.src='https://via.placeholder.com/1200x500?text=No+Image'" />
+                    </div>
+                    
+                    ${allImages.length > 1 ? `
+                        <div class="thumbnail-container">
+                            ${allImages.map((img, index) => `
+                                <img src="${img}" class="thumbnail ${index === 0 ? 'active' : ''}" 
+                                     onclick="changeMainImage('${img}', ${index})"
+                                     onerror="this.style.display='none'" />
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <!-- Property Header -->
+                    <div class="property-header">
+                        <h1 class="property-title">${property.title}</h1>
+                        <p class="property-location">📍 ${property.locality}, ${property.city}</p>
+                        <div class="property-price">₹${property.price?.toLocaleString('en-IN') || 'Price on Request'}</div>
+                        ${property.maintenanceCharges ? `<p style="color: #666; margin-top: 5px;">+ ₹${property.maintenanceCharges} Maintenance</p>` : ''}
+                        
+                        <div class="property-badges">
+                            <span class="badge ${property.postingType === 'Sell' ? 'badge-sell' : 'badge-rent'}">${property.postingType}</span>
+                            ${property.bhkType ? `<span class="badge badge-sell">${property.bhkType}</span>` : ''}
+                            ${property.propertyType ? `<span class="badge badge-rent">${property.propertyType}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Content Grid -->
+                    <div class="content-grid">
+                        <!-- Left Column -->
+                        <div>
+                            <!-- Description -->
+                            <div class="details-section">
+                                <h2 class="section-title">Description</h2>
+                                <p class="description">${property.description || 'No description available'}</p>
+                            </div>
+
+                            <!-- Property Details -->
+                            <div class="details-section">
+                                <h2 class="section-title">Property Details</h2>
+                                <div class="details-grid">
+                                    ${property.builtUpArea ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Built-up Area</span>
+                                            <span class="detail-value">${property.builtUpArea} sq.ft</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.carpetArea ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Carpet Area</span>
+                                            <span class="detail-value">${property.carpetArea} sq.ft</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.totalFloors ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Total Floors</span>
+                                            <span class="detail-value">${property.totalFloors}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.yourFloor ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Floor Number</span>
+                                            <span class="detail-value">${property.yourFloor}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.propertyAge ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Property Age</span>
+                                            <span class="detail-value">${property.propertyAge}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.facingDirection ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Facing</span>
+                                            <span class="detail-value">${property.facingDirection}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.furnishingType ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Furnishing</span>
+                                            <span class="detail-value">${property.furnishingType}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.propertyStatus ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Status</span>
+                                            <span class="detail-value">${property.propertyStatus}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.carParking ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Car Parking</span>
+                                            <span class="detail-value">${property.carParking}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${property.bikeParking ? `
+                                        <div class="detail-item">
+                                            <span class="detail-label">Bike Parking</span>
+                                            <span class="detail-value">${property.bikeParking}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Amenities -->
+                            ${amenities.length > 0 ? `
+                                <div class="details-section">
+                                    <h2 class="section-title">Amenities</h2>
+                                    <div class="amenities-list">
+                                        ${amenities.map(amenity => `
+                                            <div class="amenity-item">
+                                                ✓ ${amenity}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <!-- Additional Info -->
+                            <div class="details-section">
+                                <h2 class="section-title">Additional Information</h2>
+                                <div class="details-grid">
+                                    <div class="detail-item">
+                                        <span class="detail-label">RERA Approved</span>
+                                        <span class="detail-value">${property.reraApproved ? '✓ Yes' : '✗ No'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Registry Available</span>
+                                        <span class="detail-value">${property.registryAvailable ? '✓ Yes' : '✗ No'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Bank Loan Available</span>
+                                        <span class="detail-value">${property.loanAvailable ? '✓ Yes' : '✗ No'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Tax Paid</span>
+                                        <span class="detail-value">${property.taxPaid ? '✓ Yes' : '✗ No'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column - Contact Card -->
+                        <div>
+                            <div class="contact-card">
+                                <h3 class="contact-title">Contact Owner</h3>
+                                
+                                ${property.ownerName ? `
+                                    <div class="contact-item">
+                                        <div class="contact-label">Name</div>
+                                        <div class="contact-value">${property.ownerName}</div>
+                                    </div>
+                                ` : ''}
+                                
+                                ${property.ownerMobile ? `
+                                    <div class="contact-item">
+                                        <div class="contact-label">Mobile</div>
+                                        <div class="contact-value">${property.ownerMobile}</div>
+                                    </div>
+                                ` : ''}
+                                
+                                ${property.ownerWhatsapp ? `
+                                    <div class="contact-item">
+                                        <div class="contact-label">WhatsApp</div>
+                                        <div class="contact-value">${property.ownerWhatsapp}</div>
+                                    </div>
+                                ` : ''}
+                                
+                                ${property.ownerEmail ? `
+                                    <div class="contact-item">
+                                        <div class="contact-label">Email</div>
+                                        <div class="contact-value">${property.ownerEmail}</div>
+                                    </div>
+                                ` : ''}
+
+                                ${property.ownerMobile ? `
+                                    <button class="contact-button" onclick="callOwner('${property.ownerMobile}')">
+                                        📞 Call Now
+                                    </button>
+                                ` : ''}
+                                
+                                ${property.ownerWhatsapp ? `
+                                    <button class="contact-button" onclick="whatsappOwner('${property.ownerWhatsapp}')">
+                                        💬 WhatsApp
+                                    </button>
+                                ` : ''}
+
+                                ${property.mapLink ? `
+                                    <button class="contact-button" onclick="openMap('${property.mapLink}')">
+                                        📍 View on Map
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Change main image in gallery
+        function changeMainImage(imageSrc, index) {
+            document.getElementById('mainImage').src = imageSrc;
+            
+            // Update active thumbnail
+            document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
+                thumb.classList.toggle('active', i === index);
+            });
+        }
+
+        // Contact functions
+        function callOwner(phone) {
+            window.location.href = `tel:${phone}`;
+        }
+
+        function whatsappOwner(phone) {
+            const cleanPhone = phone.replace(/[^0-9]/g, '');
+            window.open(`https://wa.me/${cleanPhone}`, '_blank');
+        }
+
+        function openMap(mapLink) {
+            window.open(mapLink, '_blank');
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', loadPropertyDetails);
+    </script>
+</body>
+</html>
